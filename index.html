@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文字冒险游戏：拯救Lolita少女</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      color: #e0e0e0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .game-container {
+      max-width: 900px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .game-header {
+      background: linear-gradient(90deg, #e94560, #ff6b9d);
+      padding: 25px;
+      text-align: center;
+    }
+
+    .game-header h1 {
+      font-size: 28px;
+      color: white;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      margin-bottom: 5px;
+    }
+
+    .game-header .subtitle {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .game-body {
+      padding: 30px;
+    }
+
+    .scene-title {
+      font-size: 22px;
+      color: #ff6b9d;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid rgba(233, 69, 96, 0.3);
+      display: flex;
+      align-items: center;
+    }
+
+    .scene-title::before {
+      content: '★';
+      margin-right: 10px;
+      color: #ffcc00;
+    }
+
+    .scene-text {
+      font-size: 16px;
+      line-height: 2;
+      color: #f0f0f0;
+      margin-bottom: 30px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      border-left: 4px solid #e94560;
+    }
+
+    .scene-text p {
+      margin-bottom: 15px;
+      text-indent: 2em;
+    }
+
+    .scene-text p:last-child {
+      margin-bottom: 0;
+    }
+
+    .options-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      background: linear-gradient(135deg, rgba(233, 69, 96, 0.2), rgba(255, 107, 157, 0.1));
+      border: 2px solid rgba(233, 69, 96, 0.5);
+      color: #f0f0f0;
+      padding: 18px 25px;
+      font-size: 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: left;
+      line-height: 1.6;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(233, 69, 96, 0.4), rgba(255, 107, 157, 0.3));
+      border-color: #e94560;
+      transform: translateX(5px);
+      box-shadow: 0 5px 20px rgba(233, 69, 96, 0.3);
+    }
+
+    .option-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: rgba(100, 100, 100, 0.1);
+      border-color: rgba(100, 100, 100, 0.3);
+    }
+
+    .option-btn .option-number {
+      display: inline-block;
+      background: #e94560;
+      color: white;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 28px;
+      margin-right: 12px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .option-btn:disabled .option-number {
+      background: #666;
+    }
+
+    .game-footer {
+      padding: 20px 30px;
+      background: rgba(0, 0, 0, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .flags-display {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .flag-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .flag-item .flag-icon {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .flag-item.active .flag-icon {
+      background: #4ade80;
+      border-color: #4ade80;
+    }
+
+    .flag-item.inactive .flag-icon {
+      background: transparent;
+    }
+
+    .welcome-screen {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .welcome-screen h2 {
+      font-size: 32px;
+      color: #ff6b9d;
+      margin-bottom: 30px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .welcome-screen .story-intro {
+      text-align: left;
+      max-width: 600px;
+      margin: 0 auto 40px;
+      padding: 25px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      border-left: 4px solid #e94560;
+      line-height: 2;
+    }
+
+    .welcome-screen .story-intro p {
+      margin-bottom: 15px;
+      text-indent: 2em;
+    }
+
+    .welcome-screen .story-intro p:last-child {
+      margin-bottom: 0;
+    }
+
+    .start-btn {
+      background: linear-gradient(135deg, #e94560, #ff6b9d);
+      border: none;
+      color: white;
+      padding: 18px 50px;
+      font-size: 18px;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4);
+    }
+
+    .start-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(233, 69, 96, 0.6);
+    }
+
+    .ending-screen {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .ending-screen h2 {
+      font-size: 28px;
+      margin-bottom: 30px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .ending-screen.good-ending h2 {
+      color: #4ade80;
+    }
+
+    .ending-screen.bad-ending h2 {
+      color: #f87171;
+    }
+
+    .ending-screen.normal-ending h2 {
+      color: #facc15;
+    }
+
+    .ending-text {
+      text-align: left;
+      max-width: 600px;
+      margin: 0 auto 40px;
+      padding: 25px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      line-height: 2;
+    }
+
+    .ending-text p {
+      margin-bottom: 15px;
+      text-indent: 2em;
+    }
+
+    .ending-text p:last-child {
+      margin-bottom: 0;
+    }
+
+    .restart-btn {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border: none;
+      color: white;
+      padding: 15px 40px;
+      font-size: 16px;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .restart-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(99, 102, 241, 0.6);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .game-container {
+        border-radius: 10px;
+      }
+
+      .game-header h1 {
+        font-size: 22px;
+      }
+
+      .scene-title {
+        font-size: 18px;
+      }
+
+      .scene-text {
+        font-size: 14px;
+        padding: 15px;
+      }
+
+      .option-btn {
+        font-size: 14px;
+        padding: 15px 20px;
+      }
+
+      .game-footer {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+      }
+
+      .flags-display {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="game-header">
+      <h1>★ 文字冒险游戏 ★</h1>
+      <div class="subtitle">拯救Lolita少女 - 发现超能力，一起拯救世界</div>
+    </div>
+    
+    <div class="game-body" id="game-body">
+      <div class="welcome-screen fade-in" id="welcome-screen">
+        <h2>拯救Lolita少女</h2>
+        <div class="story-intro">
+          <p>你是一名转学生，刚来到这所重点高中。第一天上学，你就注意到了一个特别的女孩。</p>
+          <p>她总是穿着可爱的Lolita洋装，却总是一个人坐在角落，低着头不敢看任何人。</p>
+          <p>她的名字叫小晴，是你的同班同学。</p>
+          <p>今天下午放学，你看到几个男生围着她，说着难听的话...</p>
+          <p>你的选择将决定她的命运，甚至...整个世界的命运。</p>
+        </div>
+        <button class="start-btn" onclick="startGame()">开始游戏</button>
+      </div>
+    </div>
+    
+    <div class="game-footer" id="game-footer" style="display: none;">
+      <div class="flags-display" id="flags-display"></div>
+      <div class="version-info">网页版 v1.0</div>
+    </div>
+  </div>
+
+  <script src="game_core.js"></script>
+  <script>
+    let game;
+    
+    function startGame() {
+      game = new Game();
+      document.getElementById('welcome-screen').style.display = 'none';
+      document.getElementById('game-footer').style.display = 'flex';
+      renderScene();
+    }
+    
+    function renderScene() {
+      const scene = game.getScene();
+      const gameBody = document.getElementById('game-body');
+      
+      let html = '';
+      
+      let endingClass = '';
+      if (scene.title.includes('好结局') || scene.title.includes('光明的未来')) {
+        endingClass = 'good-ending';
+      } else if (scene.title.includes('坏结局') || scene.title.includes('悔恨')) {
+        endingClass = 'bad-ending';
+      } else if (scene.title.includes('普通结局') || scene.title.includes('新的开始')) {
+        endingClass = 'normal-ending';
+      }
+      
+      if (!scene.options || scene.options.length === 0 || endingClass) {
+        html = `<div class="ending-screen fade-in ${endingClass}">`;
+        html += `<h2>${scene.title}</h2>`;
+        html += `<div class="ending-text">${formatText(scene.text)}</div>`;
+        html += `<button class="restart-btn" onclick="restartGame()">重新开始游戏</button>`;
+        html += `</div>`;
+      } else {
+        html = `<div class="fade-in">`;
+        html += `<div class="scene-title">${scene.title}</div>`;
+        html += `<div class="scene-text">${formatText(scene.text)}</div>`;
+        html += `<div class="options-container">`;
+        
+        scene.options.forEach((option, index) => {
+          const available = !option.condition || option.condition(game.flags);
+          const optionText = option.text.replace(/\$\{girlName\}/g, game.girlName);
+          
+          html += `<button class="option-btn" ${!available ? 'disabled' : ''} onclick="chooseOption(${index})">`;
+          html += `<span class="option-number">${index + 1}</span>`;
+          html += optionText;
+          html += `</button>`;
+        });
+        
+        html += `</div></div>`;
+      }
+      
+      gameBody.innerHTML = html;
+      updateFlagsDisplay();
+    }
+    
+    function formatText(text) {
+      const paragraphs = text.split('\n\n');
+      let html = '';
+      
+      paragraphs.forEach(paragraph => {
+        if (paragraph.trim()) {
+          const lines = paragraph.split('\n');
+          lines.forEach(line => {
+            if (line.trim()) {
+              html += `<p>${line.trim()}</p>`;
+            }
+          });
+        }
+      });
+      
+      return html;
+    }
+    
+    function chooseOption(index) {
+      game.chooseOption(index);
+      renderScene();
+    }
+    
+    function restartGame() {
+      game.resetGame();
+      document.getElementById('welcome-screen').style.display = 'block';
+      document.getElementById('game-footer').style.display = 'none';
+    }
+    
+    function updateFlagsDisplay() {
+      const flagsDisplay = document.getElementById('flags-display');
+      
+      const flags = [
+        { key: 'metGirl', label: '遇见小晴' },
+        { key: 'knowsAboutBullying', label: '了解霸凌' },
+        { key: 'knowsAboutAbuse', label: '了解家暴' },
+        { key: 'discoveredPower', label: '发现超能力' },
+        { key: 'bondedWithGirl', label: '建立羁绊' },
+        { key: 'savedWorld', label: '拯救世界' }
+      ];
+      
+      let html = '';
+      flags.forEach(flag => {
+        const active = game.flags[flag.key];
+        html += `<div class="flag-item ${active ? 'active' : 'inactive}">`;
+        html += `<span class="flag-icon"></span>`;
+        html += `<span>${flag.label}</span>`;
+        html += `</div>`;
+      });
+      
+      flagsDisplay.innerHTML = html;
+    }
+  </script>
+</body>
+</html>

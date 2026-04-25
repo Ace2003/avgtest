@@ -1,0 +1,17 @@
+{
+  "name": "save-the-lolita",
+  "version": "1.0.0",
+  "description": "文字冒险游戏 - 解救被霸凌和家暴的Lolita少女，发现超能力，一起拯救世界",
+  "main": "cli.js",
+  "scripts": {
+    "cli": "node cli.js",
+    "web": "node server.js"
+  },
+  "keywords": ["text-adventure", "game", "visual-novel"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "readline-sync": "^1.4.10"
+  }
+}
