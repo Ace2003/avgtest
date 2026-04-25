@@ -1181,3 +1181,7 @@ ${girlName}的眼泪流了下来："谢谢你...从来没有人对我说过这�
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = Game;
 }
+
+if (typeof window !== 'undefined') {
+  window.Game = Game;
+}
